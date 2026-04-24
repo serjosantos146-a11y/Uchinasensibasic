@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UCHINAFFZ SENSI PRO</title>
+<meta name="theme-color" content="#050714">
+<style>
+    *{box-sizing: border-box; margin:0; padding:0;}
+    :root{
+        --primary:#00ffcc;
+        --secondary:#00aaff;
+        --dark:#050714;
+        --card:#101630;
+    }
+    html, body{
+        height:100%;
+        overflow:auto;
+        background:var(--dark);
+        font-family:'Segoe UI', Roboto, sans-serif;
+    }
+    body{
+        padding:15px;
+        background: linear-gradient(135deg, var(--dark) 0%, #0a1029 100%);
+        color:#fff;
+    }
+
+    @keyframes fadeIn {from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);}}
+    @keyframes glow {
+        0%{box-shadow:0 0 10px var(--primary), 0 0 20px var(--primary);}
+        50%{box-shadow:0 0 25px var(--primary), 0 0 50px var(--primary);}
+        100%{box-shadow:0 0 10px var(--primary), 0 0 20px var(--primary);}
+    }
+    @keyframes pulse {
+        0%{transform:scale(1);} 50%{transform:scale(1.05);} 100%{transform:scale(1);}
+    }
+
+    .header{
+        text-align:center;
+        margin:10px 0 25px;
+        animation:fadeIn 0.6s;
+    }
+    .logo{
+        width:100px;
+        height:100px;
+        margin:0 auto 10px;
+        background:linear-gradient(45deg, var(--primary), var(--secondary));
+        border-radius:25px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:50px; font-weight:bold; color:#000;
+        animation:glow 2s infinite, pulse 2s infinite;
+    }
+    h1{
+        font-size:26px;
+        color:var(--primary);
+        text-shadow:0 0 15px var(--primary);
+        letter-spacing:1px;
+    }
+    .subtitle{color:#aaa; font-size:14px; margin-top:5px;}
+
+    .card{
+        background:rgba(16, 22, 48, 0.95);
+        padding:20px;
+        border-radius:18px;
+        margin-bottom:18px;
+        border:1px solid rgba(0,255,200,0.15);
+        backdrop-filter:blur(10px);
+        animation:fadeIn 0.5s ease forwards;
+        opacity:0;
+    }
+    .card:nth-child(1){animation-delay:0.1s;}
+    .card:nth-child(2){animation-delay:0.2s;}
+    .card:nth-child(3){animation-delay:0.3s;}
+
+    h2{
+        font-size:17px;
+        border-left:4px solid var(--primary);
+        padding-left:10px;
+        margin-bottom:18px;
+        color:#eee;
+    }
+
+    .config-row{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin:15px 0;
+    }
+    .label{
+        font-size:15px;
+        color:#ddd;
+    }
+    .value-box{
+        background:rgba(0,0,0,0.3);
+        padding:6px 12px;
+        border-radius:8px;
+        font-weight:bold;
+        color:var(--primary);
+        min-width:50px;
+        text-align:center;
+        border:1px solid rgba(0,255,200,0.2);
+    }
+
+    input[type="range"]{
+        width:100%;
+        -webkit-appearance:none;
+        height:8px;
+        background:#0b0e1a;
+        border-radius:5px;
+        outline:none;
+        border:1px solid #223;
+    }
+    input[type="range"]::-webkit-slider-thumb{
+        -webkit-appearance:none;
+        width:24px; height:24px;
+        background:var(--primary);
+        border-radius:50%;
+        cursor:pointer;
+        box-shadow:0 0 12px var(--primary);
+        border:2px solid #fff;
+    }
+
+    .dpi-container{
+        display:flex;
+        gap:10px;
+        align-items:center;
+    }
+    input[type="number"]{
+        flex:1;
+        padding:12px;
+        background:#0b0e1a;
+        border:1px solid #223;
+        border-radius:10px;
+        color:#fff;
+        font-size:16px;
+        text-align:center;
+    }
+    .btn-small{
+        padding:12px 20px;
+        background:linear-gradient(45deg, var(--primary), var(--secondary));
+        color:#000;
+        font-weight:bold;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+    }
+
+    .btn-grid{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:10px;
+        margin-top:15px;
+    }
+    button{
+        padding:15px;
+        border:none;
+        border-radius:12px;
+        font-weight:bold;
+        font-size:15px;
+        cursor:pointer;
+        transition:transform 0.1s;
+    }
+    button:active{transform:scale(0.97);}
+    .btn-apply{background:linear-gradient(45deg, #00ff88, #00ccff); color:#000; box-shadow:0 0 15px rgba(0,255,136,0.4);}
+    .btn-copy{background:linear-gradient(45deg, #ffcc00, #ff9900); color:#000;}
+    .btn-share{background:linear-gradient(45deg, #ff0088, #cc00ff); color:#fff;}
+    .btn-reset{background:linear-gradient(45deg, #ff4444, #cc0000); color:#fff;}
+
+    #result{
+        background:rgba(0,0,0,0.4);
+        padding:15px;
+        border-radius:12px;
+        margin-top:15px;
+        border:1px solid var(--primary);
+        display:none;
+        white-space:pre-line;
+    }
+    .show{display:block !important; animation:fadeIn 0.5s;}
+
+    @media(max-width:500px){
+        .btn-grid{grid-template-columns:1fr;}
+    }
+</style>
+</head>
+<body onload="initApp()">
+
+<div class="header">
+    <div class="logo">U</div>
+    <h1>UCHINAFFZ SENSI PRO</h1>
+    <p class="subtitle">⚡ CONFIGURAÇÕES TOP - MELHOR DESEMPENHO ⚡</p>
+</div>
+
+<div class="card">
+    <h2>📏 CALCULADORA DE DPI</h2>
+    <p style="color:#aaa; font-size:13px; margin-bottom:10px;">Altere o DPI para aumentar a velocidade e resposta da tela</p>
+    
+    <div class="dpi-container">
+        <input type="number" id="dpiInput" placeholder="DPI Atual" value="400">
+        <button class="btn-small" onclick="calcularDPI()">+ AUMENTAR</button>
+    </div>
+    
+    <div class="config-row">
+        <span class="label">DPI Recomendado:</span>
+        <span class="value-box" id="dpiResult">520</span>
+    </div>
+</div>
+
+<div class="card">
+    <h2>🎯 SENSIBILIDADE GERAL</h2>
+
+    <div class="config-row">
+        <span class="label">Sensibilidade Geral</span>
+        <span class="value-box" id="val-geral">180</span>
+    </div>
+    <input type="range" id="geral" min="100" max="200" value="180" oninput="updateValue('geral')">
+
+    <div class="config-row">
+        <span class="label">Ponto Vermelho</span>
+        <span class="value-box" id="val-pontovermelho">170</span>
+    </div>
+    <input type="range" id="pontovermelho" min="100" max="200" value="170" oninput="updateValue('pontovermelho')">
+
+    <div class="config-row">
+        <span class="label">Velocidade da Mira</span>
+        <span class="value-box" id="val-mira">175</span>
+    </div>
+    <input type="range" id="mira" min="100" max="200" value="175" oninput="updateValue('mira')">
+
+    <div class="config-row">
+        <span class="label">Botão de Tiro</span>
+        <span class="value-box" id="val-tiro">60</span>
+    </div>
+    <input type="range" id="tiro" min="52" max="72" value="60" oninput="updateValue('tiro')">
+
+    <div class="config-row">
+        <span class="label">Estabilidade</span>
+        <span class="value-box" id="val-estabilidade">190</span>
+    </div>
+    <input type="range" id="estabilidade" min="100" max="200" value="190" oninput="updateValue('estabilidade')">
+</div>
+
+<div class="card">
+    <h2>🔭 CONFIGURAÇÕES DE MIRA</h2>
+
+    <div class="config-row">
+        <span class="label">Mira 2x</span>
+        <span class="value-box" id="val-scope2x">172</span>
+    </div>
+    <input type="range" id="scope2x" min="100" max="200" value="172" oninput="updateValue('scope2x')">
+
+    <div class="config-row">
+        <span class="label">Mira 4x</span>
+        <span class="value-box" id="val-scope4x">168</span>
+    </div>
+    <input type="range" id="scope4x" min="100" max="200" value="168" oninput="updateValue('scope4x')">
+
+    <div class="config-row">
+        <span class="label">Mira de Sniper</span>
+        <span class="value-box" id="val-scopesniper">160</span>
+    </div>
+    <input type="range" id="scopesniper" min="100" max="200" value="160" oninput="updateValue('scopesniper')">
+
+    <div class="config-row">
+        <span class="label">Mira 360</span>
+        <span class="value-box" id="val-mira360">195</span>
+    </div>
+    <input type="range" id="mira360" min="100" max="200" value="195" oninput="updateValue('mira360')">
+</div>
+
+<div class="btn-grid">
+    <button class="btn-apply" onclick="gerarConfig()">✅ APLICAR CONFIG</button>
+    <button class="btn-copy" onclick="copiarConfig()">📋 COPIAR</button>
+    <button class="btn-share" onclick="compartilhar()">📤 COMPARTILHAR</button>
+    <button class="btn-reset" onclick="resetar()">🔄 RESETAR</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+    function initApp(){
+        updateAllValues();
+    }
+
+    function updateValue(id){
+        document.getElementById('val-'+id).textContent = document.getElementById(id).value;
+    }
+
+    function updateAllValues(){
+        updateValue('geral');
+        updateValue('pontovermelho');
+        updateValue('mira');
+        updateValue('tiro');
+        updateValue('estabilidade');
+        updateValue('scope2x');
+        updateValue('scope4x');
+        updateValue('scopesniper');
+        updateValue('mira360');
+    }
+
+    function calcularDPI(){
+        let atual = parseInt(document.getElementById('dpiInput').value) || 400;
+        let novo = atual + 120;
+        document.getElementById('dpiResult').textContent = novo;
+        document.getElementById('dpiResult').style.animation = 'pulse 0.5s';
+        setTimeout(()=> document.getElementById('dpiResult').style.animation='', 500);
+    }
+
+    function gerarConfig(){
+        let config = `⚙️ CONFIGURAÇÃO UCHINAFFZ SENSI PRO ⚙️
+
+📏 DPI: ${document.getElementById('dpiResult').textContent}
+🎯 Geral: ${document.getElementById('geral').value}
+🔴 Ponto Vermelho: ${document.getElementById('pontovermelho').value}
+🔫 Mira: ${document.getElementById('mira').value}
+💥 Tiro: ${document.getElementById('tiro').value}
+🛡️ Estabilidade: ${document.getElementById('estabilidade').value}
+
+🔭 Scopes:
+• 2x: ${document.getElementById('scope2x').value}
+• 4x: ${document.getElementById('scope4x').value}
+• Sniper: ${document.getElementById('scopesniper').value}
+• 360: ${document.getElementById('mira360').value}
+
+✅ PRONTO PARA JOGAR!`;
+
+        let res = document.getElementById('result');
+        res.innerHTML = config.replace(/\n/g, '<br>');
+        res.classList.add('show');
+    }
+
+    function copiarConfig(){
+        let texto = document.getElementById('result').innerText;
+        navigator.clipboard.writeText(texto).then(() => {
+            alert('✅ Configuração copiada!');
+        });
+    }
+
+    function compartilhar(){
+        let texto = document.getElementById('result').innerText;
+        if(navigator.share){
+            navigator.share({title:'UCHINAFFZ SENSI', text:texto});
+        }else{
+            copiarConfig();
+        }
+    }
+
+    function resetar(){
+        document.getElementById('geral').value = 180;
+        document.getElementById('pontovermelho').value = 170;
+        document.getElementById('mira').value = 175;
+        document.getElementById('tiro').value = 60;
+        document.getElementById('estabilidade').value = 190;
+        document.getElementById('scope2x').value = 172;
+        document.getElementById('scope4x').value = 168;
+        document.getElementById('scopesniper').value = 160;
+        document.getElementById('mira360').value = 195;
+        updateAllValues();
+    }
+</script>
+</body>
+</html>
